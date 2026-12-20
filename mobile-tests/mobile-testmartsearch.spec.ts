@@ -70,9 +70,21 @@ describe(`TestMart mobile search - ${platform}`, function () {
     });
 
     await allure.step('Then the Blanket 122 product is displayed', async () => {
-      const product = await browser.$('[data-testid="product-name"]');
-      await product.waitForDisplayed({ timeout: 10000 });
-      await product.waitUntil(async () => (await product.getText()) === MobileTestData.search.validProductName, { timeout: 10000 });
+      const products = await browser.$$('[data-testid="product-name"]');
+      let matchingProduct;
+
+      for (const product of products) {
+        if ((await product.getText()) === MobileTestData.search.validProductName) {
+          matchingProduct = product;
+          break;
+        }
+      }
+
+      await matchingProduct?.waitForDisplayed({ timeout: 10000 });
+      if (!matchingProduct) {
+        throw new Error(`Could not find product: ${MobileTestData.search.validProductName}`);
+      }
+
       await takeScreenshot('TC-Mobile-Search-002-Valid-Search');
     });
   });

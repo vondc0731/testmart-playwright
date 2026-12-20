@@ -99,8 +99,8 @@ if command -v adb >/dev/null 2>&1 && command -v emulator >/dev/null 2>&1; then
   if [ "$MOBILE_UI_MODE" = "headless" ]; then
     emulator -avd "$ANDROID_AVD" -no-window -no-boot-anim -no-snapshot-save >/dev/null 2>&1 &
   else
-    open -a 'Android Studio' 2>/dev/null || true
-    emulator -avd "$ANDROID_AVD" -no-boot-anim -no-snapshot-save >/dev/null 2>&1 &
+    adb devices | grep -q 'emulator-' && adb emu kill >/dev/null 2>&1 || true
+    emulator -avd "$ANDROID_AVD" -no-boot-anim -no-snapshot-save -gpu auto >/dev/null 2>&1 &
   fi
   adb wait-for-device
   for i in {1..60}; do
