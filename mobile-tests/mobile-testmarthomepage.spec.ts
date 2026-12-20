@@ -77,12 +77,12 @@ describe(`TestMart mobile homepage - ${platform}`, function () {
   });
 
   it('TC-Mobile-Home-003 Login with invalid credentials', async () => {
-    await allure.step('Given the user is in the TestMart mobile homepage', async () => {
-      await browser.url(config.baseUrl as string);
+    await allure.step('Given the user is in the TestMart mobile login page', async () => {
+      await browser.url(`${config.baseUrl as string}/#/login`);
     });
 
-    await allure.step('When the user clicks Sign in', async () => {
-      await (await browser.$('[data-testid="nav-login"]')).click();
+    await allure.step('When the user opens the login form', async () => {
+      await (await browser.$('[data-testid="login-form"]')).waitForDisplayed({ timeout: 10000 });
     });
 
     await allure.step('And the user enters invalid credentials', async () => {
