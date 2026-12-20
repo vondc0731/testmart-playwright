@@ -13,15 +13,27 @@
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
+    "mobile:server": "appium server --base-path /",
+    "mobile:android": "MOBILE_PLATFORM=android mocha --require tsx/cjs mobile-tests/**/*.spec.ts --timeout 60000",
+    "mobile:ios": "MOBILE_PLATFORM=ios mocha --require tsx/cjs mobile-tests/**/*.spec.ts --timeout 60000",
+    "mobile:android:install": "appium driver install uiautomator2",
+    "mobile:ios:install": "appium driver install xcuitest",
     "allure:generate": "allure generate allure-results --clean -o allure-report",
     "allure:open": "allure open allure-report",
     "codegen": "playwright codegen"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.12",
     "allure-commandline": "^2.46.2",
     "allure-playwright": "^3.16.0",
-    "typescript": "^7.1.2"
+    "appium": "^4.1.0",
+    "appium-uiautomator2-driver": "^10.8.8",
+    "appium-xcuitest-driver": "^13.11.1",
+    "mocha": "^12.0.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "webdriverio": "^10.1.0"
   }
 }
