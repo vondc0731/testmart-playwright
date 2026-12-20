@@ -35,7 +35,7 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Run homepage and search tests
-        run: npx playwright test tests/testmarthomepage.spec.ts tests/testmartsearch.spec.ts --reporter=html,junit,allure-playwright
+        run: npx playwright test web-testmarthomepage web-testmartsearch --reporter=html,junit,allure-playwright
 
       - name: Generate Allure report
         if: always()
