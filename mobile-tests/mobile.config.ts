@@ -4,6 +4,7 @@ export function getMobileCapabilities(platform: MobilePlatform): Record<string, 
   const baseUrl = platform === 'android'
     ? process.env.ANDROID_TESTMART_URL || 'http://10.0.2.2:3000'
     : process.env.IOS_TESTMART_URL || 'http://localhost:3000';
+  const isHeadless = (process.env.MOBILE_UI_MODE || 'headless') === 'headless';
 
   if (platform === 'android') {
     return {
@@ -17,7 +18,7 @@ export function getMobileCapabilities(platform: MobilePlatform): Record<string, 
         'appium:automationName': 'UiAutomator2',
         'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
         'appium:avd': process.env.ANDROID_AVD || undefined,
-        'appium:isHeadless': true,
+        'appium:isHeadless': isHeadless,
         browserName: 'Chrome',
         'appium:newCommandTimeout': 240,
       },
@@ -37,7 +38,7 @@ export function getMobileCapabilities(platform: MobilePlatform): Record<string, 
       'appium:deviceName': process.env.IOS_DEVICE_NAME || 'iPhone 16',
       'appium:platformVersion': process.env.IOS_PLATFORM_VERSION,
       'appium:udid': process.env.IOS_UDID,
-      'appium:isHeadless': true,
+      'appium:isHeadless': isHeadless,
       browserName: 'Safari',
       'appium:newCommandTimeout': 240,
     },

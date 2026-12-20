@@ -28,36 +28,44 @@ TSTMART_BASE_URL=http://localhost:3000 npm test
 
 ## Appium mobile web tests
 
-The mobile suite tests TstMart in headless Android Chrome and iOS Safari mobile web sessions.
+Mobile tests require an emulator or simulator. Mobile web tests do not use a browser UI unless the emulator/simulator is visible.
+
+### Android
+
+1. Complete the Android Studio setup wizard.
+2. Open **Device Manager**.
+3. Create an AVD named `Pixel_7_API_35`.
+4. Install a Google APIs system image.
+5. Ensure the Android SDK contains:
+   - `~/Library/Android/sdk/emulator`
+   - `~/Library/Android/sdk/platform-tools`
+
+Run locally:
 
 ```bash
-npm run mobile:android:install
-npm run mobile:ios:install
 npm run mobile:server
+npm run mobile:android
 ```
 
-In a second terminal:
+Set `MOBILE_UI_MODE=visible` to show the Android emulator window. The default mobile configuration is headless.
+
+### iOS
+
+Install full Xcode from the App Store, not only Command Line Tools. Then open Xcode and install an iOS Simulator.
 
 ```bash
-npm run mobile:android
+xcodebuild -downloadPlatform iOS
+open -a Simulator
+```
+
+Run locally:
+
+```bash
+npm run mobile:server
 npm run mobile:ios
 ```
 
-Mobile screenshots are saved to `mobile-results/screenshots/` and attached to Allure test results.
-
-Android requirements:
-
-- Android Studio and Android SDK
-- Android emulator with Chrome
-- Emulator launched with `-no-window`
-- `ANDROID_TESTMART_URL=http://10.0.2.2:3000`
-
-iOS requirements:
-
-- Xcode and Command Line Tools
-- iOS Simulator with Safari
-- `IOS_DEVICE_NAME` set to a simulator name
-- `IOS_TESTMART_URL=http://localhost:3000`
+Set `MOBILE_UI_MODE=visible` to show the iOS Simulator application. The default mobile configuration is headless.
 
 ## Allure Reports
 
@@ -97,3 +105,15 @@ GitHub-hosted mobile jobs require a publicly accessible TestMart URL. Mobile scr
 - `mobile-tests/mobile-testmartsearch.spec.ts` — TC-Mobile-Search mobile tests
 - `mobile-tests/test-data.ts` — shared mobile test data
 - `mobile-tests/mobile.config.ts` — Appium Android/iOS capabilities
+
+## Jenkins build 15 diagnosis
+
+Build 15 failed because Android SDK tools and an emulator were unavailable. The Jenkins pipeline now provides:
+
+- `MOBILE_TARGET`: `both`, `android`, or `ios`
+- `MOBILE_UI_MODE`: `headless` or `visible`
+- Android SDK environment paths
+- iOS Simulator discovery
+- Mobile screenshots and Allure results
+
+Visible mode requires Jenkins to run interactively in a logged-in macOS desktop session. A background/headless Jenkins service cannot display Android Emulator or iOS Simulator windows.
