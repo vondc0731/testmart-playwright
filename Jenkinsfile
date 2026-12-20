@@ -67,6 +67,13 @@ exit 1
     post {
         always {
             junit allowEmptyResults: true, testResults: 'test-results/playwright-results.xml'
+            allure([
+                includeProperties: false,
+                jdk: '',
+                properties: [],
+                reportBuildPolicy: 'ALWAYS',
+                results: [[path: 'allure-results']]
+            ])
             archiveArtifacts allowEmptyArchive: true, artifacts: 'test-results/**,playwright-report/**,allure-results/**,allure-report/**', fingerprint: true
         }
     }
