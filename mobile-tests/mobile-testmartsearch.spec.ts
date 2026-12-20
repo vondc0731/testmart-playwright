@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import * as allure from 'allure-js-commons';
 import { remote, type Browser } from 'webdriverio';
 import { getMobileCapabilities, type MobilePlatform } from './mobile.config';
 import { MobileTestData } from './test-data';
@@ -22,7 +23,9 @@ async function search(productName: string): Promise<void> {
 async function takeScreenshot(title: string): Promise<void> {
   const directory = path.resolve('mobile-results/screenshots');
   fs.mkdirSync(directory, { recursive: true });
-  await browser.saveScreenshot(path.join(directory, `${platform}-${screenshotName(title)}.png`));
+  const screenshotPath = path.join(directory, `${platform}-${screenshotName(title)}.png`);
+  await browser.saveScreenshot(screenshotPath);
+  await allure.attachment(title, fs.readFileSync(screenshotPath), { contentType: 'image/png' });
 }
 
 describe(`TestMart mobile search - ${platform}`, function () {

@@ -11,9 +11,18 @@ on:
         description: 'Public TestMart application URL'
         required: true
         default: 'https://example.com'
+      mobile_target:
+        description: 'Mobile platforms to run'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - android
+          - ios
 
 jobs:
-  test:
+  desktop-test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
 
@@ -22,25 +31,19 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: npm
-
       - name: Install dependencies
         run: npm ci
-
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
-
-      - name: Run homepage and search tests
+      - name: Run desktop homepage and search tests
         run: npx playwright test web-testmarthomepage web-testmartsearch --reporter=html,junit,allure-playwright
-
       - name: Generate Allure report
         if: always()
         run: npm run allure:generate
-
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
@@ -48,7 +51,6 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
-
       - name: Upload Allure report
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,10 +59,74 @@ jobs:
           path: allure-report/
           retention-days: 30
 
-      - name: Upload Allure results
+  mobile-test:
+    if: github.event_name == 'workflow_dispatch'
+    timeout-minutes: 90
+    runs-on: macos-15
+
+    env:
+      TSTMART_BASE_URL: ${{ inputs.base_url }}
+      MOBILE_TARGET: ${{ inputs.mobile_target }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Appium drivers
+        run: |
+          npm run mobile:android:install
+          npm run mobile:ios:install
+      - name: Start Appium
+        run: |
+          nohup npm run mobile:server > appium.log 2>&1 & echo $! > appium.pid
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4723/status >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat appium.log
+          exit 1
+      - name: Start headless Android emulator
+        if: inputs.mobile_target == 'both' || inputs.mobile_target == 'android'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          emulator-options: -no-window -no-snapshot-save -no-boot-anim
+          disable-animations: true
+          script: |
+            adb wait-for-device
+            ANDROID_TESTMART_URL=${{ inputs.base_url }} npm run mobile:android
+      - name: Boot iOS Simulator
+        if: inputs.mobile_target == 'both' || inputs.mobile_target == 'ios'
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next((x["udid"] for devs in d.values() for x in devs if x["name"]=="iPhone 16" and x["isAvailable"]), ""))')
+          test -n "$UDID"
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          echo "IOS_UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Run iOS mobile tests
+        if: inputs.mobile_target == 'both' || inputs.mobile_target == 'ios'
+        env:
+          IOS_TESTMART_URL: ${{ inputs.base_url }}
+          IOS_DEVICE_NAME: iPhone 16
+        run: npm run mobile:ios
+      - name: Stop Appium
+        if: always()
+        run: if [ -f appium.pid ]; then kill $(cat appium.pid) 2>/dev/null || true; fi
+      - name: Upload mobile screenshots and reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
-          path: allure-results/
+          name: mobile-test-results
+          path: |
+            mobile-results/
+            allure-results/
+            appium.log
           retention-days: 30

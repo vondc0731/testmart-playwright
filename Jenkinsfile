@@ -88,6 +88,53 @@ exit 1
             }
         }
 
+        stage('Start Android Emulator') {
+            when { expression { return params.MOBILE_TARGET == 'both' || params.MOBILE_TARGET == 'android' } }
+            steps {
+                sh '''#!/bin/bash
+set -e
+if command -v adb >/dev/null 2>&1 && command -v emulator >/dev/null 2>&1; then
+  emulator -avd "$ANDROID_AVD" -no-window -no-boot-anim -no-snapshot-save >/dev/null 2>&1 &
+  adb wait-for-device
+  for i in {1..60}; do
+    if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" == "1" ]]; then
+      echo "Android emulator is ready"
+      exit 0
+    fi
+    sleep 2
+  done
+  echo "Android emulator did not boot"
+  exit 1
+else
+  echo "Android SDK tools are unavailable on this Jenkins agent"
+  exit 1
+fi
+'''
+            }
+        }
+
+        stage('Start iOS Simulator') {
+            when { expression { return params.MOBILE_TARGET == 'both' || params.MOBILE_TARGET == 'ios' } }
+            steps {
+                sh '''#!/bin/bash
+set -e
+if command -v xcrun >/dev/null 2>&1; then
+  UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next((x["udid"] for devs in d.values() for x in devs if x["name"]==sys.argv[1] and x["isAvailable"]), ""))' "$IOS_DEVICE_NAME")
+  if [ -z "$UDID" ]; then
+    echo "iOS Simulator not found: $IOS_DEVICE_NAME"
+    exit 1
+  fi
+  xcrun simctl boot "$UDID" 2>/dev/null || true
+  echo "IOS_UDID=$UDID" > ios-env.properties
+  echo "iOS Simulator is ready: $IOS_DEVICE_NAME ($UDID)"
+else
+  echo "Xcode tools are unavailable on this Jenkins agent"
+  exit 1
+fi
+'''
+            }
+        }
+
         stage('Run Android Mobile Web') {
             when { expression { return params.MOBILE_TARGET == 'both' || params.MOBILE_TARGET == 'android' } }
             steps {
@@ -98,7 +145,7 @@ exit 1
         stage('Run iOS Mobile Web') {
             when { expression { return params.MOBILE_TARGET == 'both' || params.MOBILE_TARGET == 'ios' } }
             steps {
-                sh 'IOS_DEVICE_NAME="$IOS_DEVICE_NAME" IOS_PLATFORM_VERSION="$IOS_PLATFORM_VERSION" IOS_TESTMART_URL="$IOS_TESTMART_URL" npm run mobile:ios'
+                sh 'IOS_UDID=$(sed "s/^IOS_UDID=//" ios-env.properties) IOS_DEVICE_NAME="$IOS_DEVICE_NAME" IOS_PLATFORM_VERSION="$IOS_PLATFORM_VERSION" IOS_TESTMART_URL="$IOS_TESTMART_URL" npm run mobile:ios'
             }
         }
 
@@ -112,7 +159,7 @@ exit 1
     post {
         always {
             sh 'if [ -f appium.pid ]; then kill $(cat appium.pid) 2>/dev/null || true; fi'
-            junit allowEmptyResults: true, testResults: 'test-results/playwright-results.xml'
+            junit allowEmptyResults: true, testResults: 'test-results/playwright-results.xml,mobile-results/android-results.xml,mobile-results/ios-results.xml'
             allure([
                 includeProperties: false,
                 jdk: '',
