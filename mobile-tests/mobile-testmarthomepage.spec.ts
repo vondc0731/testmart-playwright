@@ -33,6 +33,12 @@ describe(`TestMart mobile homepage - ${platform}`, function () {
     await browser?.deleteSession();
   });
 
+  afterEach(async function () {
+    if (browser?.sessionId && this.currentTest) {
+      await takeScreenshot(`result-${this.currentTest.title}`);
+    }
+  });
+
   it('TC-Mobile-Home-001 Open TestMart website', async () => {
     await browser.url(config.baseUrl as string);
     assert.equal(await browser.getTitle(), 'TestMart');

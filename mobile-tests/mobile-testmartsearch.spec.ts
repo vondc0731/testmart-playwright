@@ -39,6 +39,12 @@ describe(`TestMart mobile search - ${platform}`, function () {
     await browser?.deleteSession();
   });
 
+  afterEach(async function () {
+    if (browser?.sessionId && this.currentTest) {
+      await takeScreenshot(`result-${this.currentTest.title}`);
+    }
+  });
+
   it('TC-Mobile-Search-001 Invalid product search', async () => {
     await browser.url(config.baseUrl as string);
     await search(MobileTestData.search.invalidProductName);

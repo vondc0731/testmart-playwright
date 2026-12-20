@@ -75,7 +75,7 @@ exit 1
 
         stage('Start Appium') {
             steps {
-                sh 'npx appium server --base-path / > appium.log 2>&1 & echo $! > appium.pid'
+                sh 'npx appium server --base-path / --allow-insecure uiautomator2:chromedriver_autodownload > appium.log 2>&1 & echo $! > appium.pid'
                 sh '''#!/bin/bash
 for i in {1..30}; do
   if curl --fail --silent http://127.0.0.1:4723/status >/dev/null; then
@@ -148,14 +148,18 @@ fi
         stage('Run Android Mobile Web') {
             when { expression { return params.MOBILE_TARGET == 'both' || params.MOBILE_TARGET == 'android' } }
             steps {
-                sh 'MOBILE_UI_MODE="$MOBILE_UI_MODE" ANDROID_AVD="$ANDROID_AVD" ANDROID_TESTMART_URL="$ANDROID_TESTMART_URL" npm run mobile:android'
+                catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                    sh 'MOBILE_UI_MODE="$MOBILE_UI_MODE" ANDROID_AVD="$ANDROID_AVD" ANDROID_TESTMART_URL="$ANDROID_TESTMART_URL" npm run mobile:android'
+                }
             }
         }
 
         stage('Run iOS Mobile Web') {
             when { expression { return params.MOBILE_TARGET == 'both' || params.MOBILE_TARGET == 'ios' } }
             steps {
-                sh 'MOBILE_UI_MODE="$MOBILE_UI_MODE" IOS_UDID=$(sed "s/^IOS_UDID=//" ios-env.properties) IOS_DEVICE_NAME="$IOS_DEVICE_NAME" IOS_PLATFORM_VERSION="$IOS_PLATFORM_VERSION" IOS_TESTMART_URL="$IOS_TESTMART_URL" npm run mobile:ios'
+                catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                    sh 'MOBILE_UI_MODE="$MOBILE_UI_MODE" IOS_UDID=$(sed "s/^IOS_UDID=//" ios-env.properties) IOS_DEVICE_NAME="$IOS_DEVICE_NAME" IOS_PLATFORM_VERSION="$IOS_PLATFORM_VERSION" IOS_TESTMART_URL="$IOS_TESTMART_URL" npm run mobile:ios'
+                }
             }
         }
 
