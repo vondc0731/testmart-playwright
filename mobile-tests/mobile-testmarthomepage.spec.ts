@@ -49,7 +49,7 @@ describe(`TestMart mobile homepage - ${platform}`, function () {
     });
 
     await allure.step('Then the TestMart homepage header is displayed', async () => {
-      assert.equal(await (await browser.$('a*=TestMart')).isDisplayed(), true);
+      assert.equal(await (await browser.$('[data-testid="logo"]')).isDisplayed(), true);
       await takeScreenshot('TC-Mobile-Home-001-Open-TestMart');
     });
   });
@@ -60,17 +60,18 @@ describe(`TestMart mobile homepage - ${platform}`, function () {
     });
 
     await allure.step('When the user clicks Sign in', async () => {
-      await (await browser.$('a*=Sign in')).click();
+      await (await browser.$('[data-testid="nav-login"]')).click();
     });
 
     await allure.step('And the user enters valid credentials', async () => {
-      await (await browser.$('input[placeholder="Email"]')).setValue(MobileTestData.validCredentials.email);
-      await (await browser.$('input[placeholder="Password"]')).setValue(MobileTestData.validCredentials.password);
-      await (await browser.$('button*=Sign in')).click();
+      await (await browser.$('[data-testid="login-email"]')).waitForDisplayed({ timeout: 10000 });
+      await (await browser.$('[data-testid="login-email"]')).setValue(MobileTestData.validCredentials.email);
+      await (await browser.$('[data-testid="login-password"]')).setValue(MobileTestData.validCredentials.password);
+      await (await browser.$('[data-testid="login-submit"]')).click();
     });
 
     await allure.step('Then Test User is displayed in the upper-right corner', async () => {
-      await (await browser.$(`*=${MobileTestData.signedInUserName}`)).waitForDisplayed({ timeout: 10000 });
+      await (await browser.$('[data-testid="user-name"]')).waitForDisplayed({ timeout: 10000 });
       await takeScreenshot('TC-Mobile-Home-002-Valid-Login');
     });
   });
@@ -81,17 +82,18 @@ describe(`TestMart mobile homepage - ${platform}`, function () {
     });
 
     await allure.step('When the user clicks Sign in', async () => {
-      await (await browser.$('a*=Sign in')).click();
+      await (await browser.$('[data-testid="nav-login"]')).click();
     });
 
     await allure.step('And the user enters invalid credentials', async () => {
-      await (await browser.$('input[placeholder="Email"]')).setValue(MobileTestData.invalidCredentials.email);
-      await (await browser.$('input[placeholder="Password"]')).setValue(MobileTestData.invalidCredentials.password);
-      await (await browser.$('button*=Sign in')).click();
+      await (await browser.$('[data-testid="login-email"]')).waitForDisplayed({ timeout: 10000 });
+      await (await browser.$('[data-testid="login-email"]')).setValue(MobileTestData.invalidCredentials.email);
+      await (await browser.$('[data-testid="login-password"]')).setValue(MobileTestData.invalidCredentials.password);
+      await (await browser.$('[data-testid="login-submit"]')).click();
     });
 
     await allure.step('Then the Incorrect email or password message is displayed', async () => {
-      await (await browser.$(`*=${MobileTestData.invalidLoginMessage}`)).waitForDisplayed({ timeout: 10000 });
+      await (await browser.$('[data-testid="error-message"]')).waitForDisplayed({ timeout: 10000 });
       await takeScreenshot('TC-Mobile-Home-003-Invalid-Login');
     });
   });

@@ -14,10 +14,10 @@ function screenshotName(title: string): string {
 }
 
 async function search(productName: string): Promise<void> {
-  const searchInput = await browser.$('input[placeholder="Search products"]');
+  const searchInput = await browser.$('[data-testid="search-input"]');
   await searchInput.waitForDisplayed({ timeout: 10000 });
   await searchInput.setValue(productName);
-  await (await browser.$('button*=Search')).click();
+  await (await browser.$('[data-testid="search-button"]')).click();
 }
 
 async function takeScreenshot(title: string): Promise<void> {
@@ -55,7 +55,7 @@ describe(`TestMart mobile search - ${platform}`, function () {
     });
 
     await allure.step('Then the no-products match message is displayed', async () => {
-      await (await browser.$(`*=${MobileTestData.search.noResultsMessage}`)).waitForDisplayed({ timeout: 10000 });
+      await (await browser.$('[data-testid="no-results"]')).waitForDisplayed({ timeout: 10000 });
       await takeScreenshot('TC-Mobile-Search-001-Invalid-Search');
     });
   });
@@ -70,7 +70,9 @@ describe(`TestMart mobile search - ${platform}`, function () {
     });
 
     await allure.step('Then the Blanket 122 product is displayed', async () => {
-      await (await browser.$(`a*=${MobileTestData.search.validProductName}`)).waitForDisplayed({ timeout: 10000 });
+      const product = await browser.$('[data-testid="product-name"]');
+      await product.waitForDisplayed({ timeout: 10000 });
+      await product.waitUntil(async () => (await product.getText()) === MobileTestData.search.validProductName, { timeout: 10000 });
       await takeScreenshot('TC-Mobile-Search-002-Valid-Search');
     });
   });
