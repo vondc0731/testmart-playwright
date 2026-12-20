@@ -55,7 +55,7 @@ Install full Xcode from the App Store, not only Command Line Tools. Then open Xc
 
 ```bash
 xcodebuild -downloadPlatform iOS
-open -a Simulator
+open -a Xcode
 ```
 
 Run locally:
@@ -65,7 +65,7 @@ npm run mobile:server
 npm run mobile:ios
 ```
 
-Set `MOBILE_UI_MODE=visible` to show the iOS Simulator application. The default mobile configuration is headless.
+Set `MOBILE_UI_MODE=visible` to run Safari visibly. The default mobile configuration is headless. Jenkins must run in an interactive macOS desktop session; Jenkins launched as a background service cannot reliably display iOS Simulator or Xcode GUI windows. Xcode 27 may not expose a standalone `Simulator.app`, so visible builds open Xcode and the booted iOS simulator context instead.
 
 ## Allure Reports
 

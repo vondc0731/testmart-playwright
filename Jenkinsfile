@@ -134,7 +134,9 @@ if xcrun -f simctl >/dev/null 2>&1; then
   xcrun simctl boot "$UDID" 2>/dev/null || true
   xcrun simctl bootstatus "$UDID" -b
   if [ "$MOBILE_UI_MODE" = "visible" ]; then
-    open -a Simulator 2>/dev/null || true
+    UID_NUMBER=$(id -u)
+    launchctl asuser "$UID_NUMBER" open -n -a Xcode 2>/dev/null || open -n -a Xcode 2>/dev/null || true
+    osascript -e 'tell application "Xcode" to activate' >/dev/null 2>&1 || true
   fi
   for i in {1..30}; do
     if curl --fail --silent http://127.0.0.1:8100/status >/dev/null 2>&1; then
