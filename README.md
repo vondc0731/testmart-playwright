@@ -56,6 +56,22 @@ Before building:
 
 Open archived `allure-report/index.html` from Jenkins to view test results and screenshots. Install the Jenkins Allure plugin for a direct build report link.
 
+## Run from GitHub
+
+Open the repository in GitHub and select **Actions**, then open **Playwright Tests** and click **Run workflow**. Enter a publicly accessible TestMart URL.
+
+GitHub-hosted runners cannot reach `http://localhost:3000` on your Mac. Use a deployed TestMart URL such as:
+
+```text
+https://testmart.example.com
+```
+
+The workflow runs the homepage and search suites headlessly in Chromium, Firefox, and WebKit. Download the reports from the completed run's **Artifacts**:
+
+- `playwright-report`
+- `allure-report`
+- `allure-results`
+
 ## Structure
 
 - `tests/` — Playwright test suites
