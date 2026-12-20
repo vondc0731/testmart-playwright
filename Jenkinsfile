@@ -131,10 +131,17 @@ if xcrun -f simctl >/dev/null 2>&1; then
     echo "iOS Simulator not found: $IOS_DEVICE_NAME"
     exit 1
   fi
+  xcrun simctl boot "$UDID" 2>/dev/null || true
+  xcrun simctl bootstatus "$UDID" -b
   if [ "$MOBILE_UI_MODE" = "visible" ]; then
     open -a Simulator 2>/dev/null || true
   fi
-  xcrun simctl boot "$UDID" 2>/dev/null || true
+  for i in {1..30}; do
+    if curl --fail --silent http://127.0.0.1:8100/status >/dev/null 2>&1; then
+      break
+    fi
+    sleep 2
+  done
   echo "IOS_UDID=$UDID" > ios-env.properties
   echo "iOS Simulator is ready: $IOS_DEVICE_NAME ($UDID)"
 else
