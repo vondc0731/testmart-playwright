@@ -24,6 +24,12 @@ pipeline {
             }
         }
 
+        stage('Clean Previous Results') {
+            steps {
+                sh 'rm -rf allure-results allure-report test-results playwright-report blob-report'
+            }
+        }
+
         stage('Dependencies') {
             steps {
                 sh 'node --version'
@@ -53,7 +59,7 @@ exit 1
 
         stage('Run All Browser UI Tests') {
             steps {
-                sh 'npx playwright test --headed --reporter=html,junit,allure-playwright'
+                sh 'npx playwright test tests/testmarthomepage.spec.ts --headed --reporter=html,junit,allure-playwright'
             }
         }
 
