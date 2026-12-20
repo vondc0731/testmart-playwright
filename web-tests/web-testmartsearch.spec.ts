@@ -10,7 +10,7 @@ async function searchForProduct(page: Page, productName: string): Promise<void> 
   await page.getByRole('button', { name: 'Search', exact: true }).click();
 }
 
-test('TC_Search_001 Invalid Search for Product Name', async ({ page }, testInfo) => {
+test('TC-Web-Search-001 Invalid Search for Product Name', async ({ page }, testInfo) => {
   await test.step('Given the user is in the TestMart Homepage', async () => {
     await enterTestMartHomepage(page);
   });
@@ -29,7 +29,7 @@ test('TC_Search_001 Invalid Search for Product Name', async ({ page }, testInfo)
   });
 });
 
-test('TC_Search_002 Valid Search for Product Name - Complete', async ({ page }, testInfo) => {
+test('TC-Web-Search-002 Valid Search for Product Name - Complete', async ({ page }, testInfo) => {
   await test.step('Given the user is in the TestMart Homepage', async () => {
     await enterTestMartHomepage(page);
   });

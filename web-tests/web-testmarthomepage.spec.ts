@@ -15,7 +15,7 @@ async function enterCredentials(page: Page, email: string, password: string): Pr
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
-test('TC-Home-001 Open TestMart website', async ({ page }, testInfo) => {
+test('TC-Web-Home-001 Open TestMart website', async ({ page }, testInfo) => {
   await test.step('Given the user enters http://localhost:3000 in the browser', async () => {
     await enterTestMartUrl(page);
   });
@@ -36,7 +36,7 @@ test('TC-Home-001 Open TestMart website', async ({ page }, testInfo) => {
   });
 });
 
-test('TC-Home-002 Login with valid credentials', async ({ page }, testInfo) => {
+test('TC-Web-Home-002 Login with valid credentials', async ({ page }, testInfo) => {
   await test.step('Given the user is in the TestMart homepage', async () => {
     await enterTestMartUrl(page);
   });
@@ -65,7 +65,7 @@ test('TC-Home-002 Login with valid credentials', async ({ page }, testInfo) => {
   });
 });
 
-test('TC-Home-003 Login with invalid credentials', async ({ page }, testInfo) => {
+test('TC-Web-Home-003 Login with invalid credentials', async ({ page }, testInfo) => {
   await test.step('Given the user is in the TestMart homepage', async () => {
     await enterTestMartUrl(page);
   });

@@ -62,11 +62,11 @@ Open **Actions → Playwright Tests → Run workflow**. GitHub-hosted runners ca
 
 ## Structure
 
-- `web-tests/web-testmarthomepage.spec.ts` — desktop homepage tests
-- `web-tests/web-testmartsearch.spec.ts` — desktop product search tests
+- `web-tests/web-testmarthomepage.spec.ts` — TC-Web-Home web tests
+- `web-tests/web-testmartsearch.spec.ts` — TC-Web-Search web tests
 - `web-tests/test-data.ts` — shared web test data
-- `mobile-tests/web-testmarthomepage.spec.ts` — Android/iOS homepage tests
-- `mobile-tests/web-testmartsearch.spec.ts` — Android/iOS product search tests
+- `mobile-tests/mobile-testmarthomepage.spec.ts` — TC-Mobile-Home mobile tests
+- `mobile-tests/mobile-testmartsearch.spec.ts` — TC-Mobile-Search mobile tests
 - `mobile-tests/test-data.ts` — shared mobile test data
 - `mobile-tests/mobile.config.ts` — Appium Android/iOS capabilities
 - `playwright.config.ts` — desktop browser configuration

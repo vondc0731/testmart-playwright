@@ -36,17 +36,17 @@ describe(`TestMart mobile search - ${platform}`, function () {
     await browser?.deleteSession();
   });
 
-  it('TC-Mobile-004 Invalid product search', async () => {
+  it('TC-Mobile-Search-001 Invalid product search', async () => {
     await browser.url(config.baseUrl as string);
     await search(MobileTestData.search.invalidProductName);
     await (await browser.$(`*=${MobileTestData.search.noResultsMessage}`)).waitForDisplayed({ timeout: 10000 });
-    await takeScreenshot('TC-Mobile-004-Invalid-Search');
+    await takeScreenshot('TC-Mobile-Search-001-Invalid-Search');
   });
 
-  it('TC-Mobile-005 Valid product search', async () => {
+  it('TC-Mobile-Search-002 Valid product search', async () => {
     await browser.url(config.baseUrl as string);
     await search(MobileTestData.search.validProductName);
     await (await browser.$(`a*=${MobileTestData.search.validProductName}`)).waitForDisplayed({ timeout: 10000 });
-    await takeScreenshot('TC-Mobile-005-Valid-Search');
+    await takeScreenshot('TC-Mobile-Search-002-Valid-Search');
   });
 });
