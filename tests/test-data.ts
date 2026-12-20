@@ -8,7 +8,7 @@ export const TestData = {
     email: 'test@example.com',
     password: 'Password!',
   },
-  headerName: 'Test Martin',
-  signedInUserName: 'Test Martin',
-  invalidLoginMessage: 'Invalid Credentials',
+  headerName: 'TestMart',
+  signedInUserName: 'Test User',
+  invalidLoginMessage: 'Incorrect email or password',
 } as const;

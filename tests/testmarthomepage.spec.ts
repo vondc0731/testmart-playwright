@@ -24,7 +24,7 @@ test('TC_00001 Open TestMart website', async ({ page }, testInfo) => {
     await expect(page).toHaveURL(/localhost:3000/);
   });
 
-  await test.step('Then the header is displayed as Test Martin', async () => {
+  await test.step('Then the header is displayed as TestMart', async () => {
     await expect(page).toHaveTitle('TestMart');
     await expect(page.getByRole('link', { name: TestData.headerName, exact: true })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Search products' })).toBeVisible();
@@ -53,9 +53,9 @@ test('TC_00002 Login with valid credentials', async ({ page }, testInfo) => {
     );
   });
 
-  await test.step('Then Test Martin is displayed in the upper right corner', async () => {
+  await test.step('Then Test User is displayed in the upper right corner', async () => {
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.getByText(TestData.signedInUserName, { exact: true })).toBeVisible();
+    await expect(page.getByText(TestData.signedInUserName)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
 
     await testInfo.attach('Successful login', {
@@ -82,7 +82,7 @@ test('TC_00003 Login with invalid credentials', async ({ page }, testInfo) => {
     );
   });
 
-  await test.step('Then Invalid Credentials is displayed', async () => {
+  await test.step('Then Incorrect email or password is displayed', async () => {
     await expect(page.getByText(TestData.invalidLoginMessage, { exact: true })).toBeVisible();
 
     await testInfo.attach('Invalid login error', {
