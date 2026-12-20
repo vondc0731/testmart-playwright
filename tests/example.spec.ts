@@ -1,14 +1,19 @@
 import { test, expect } from '@playwright/test';
 
-test('opens the TestMart website', async ({ page }) => {
+test('opens the TestMart website', async ({ page }, testInfo) => {
   await page.goto('http://localhost:3000');
 
   await expect(page).toHaveTitle('TestMart');
   await expect(page.getByRole('link', { name: 'TestMart', exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Search products' })).toBeVisible();
+
+  await testInfo.attach('TestMart home page', {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: 'image/png',
+  });
 });
 
-test('logs in with valid credentials', async ({ page }) => {
+test('logs in with valid credentials', async ({ page }, testInfo) => {
   await page.goto('http://localhost:3000/#/login');
 
   await page.getByRole('textbox', { name: 'Email' }).fill('test@example.com');
@@ -18,4 +23,9 @@ test('logs in with valid credentials', async ({ page }) => {
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByText('Hi, Test User')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
+
+  await testInfo.attach('Successful login', {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: 'image/png',
+  });
 });

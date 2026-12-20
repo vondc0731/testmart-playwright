@@ -53,7 +53,13 @@ exit 1
 
         stage('Run All Browser UI Tests') {
             steps {
-                sh 'npx playwright test --headed --reporter=html,junit'
+                sh 'npx playwright test --headed --reporter=html,junit,allure-playwright'
+            }
+        }
+
+        stage('Generate Allure Report') {
+            steps {
+                sh 'npm run allure:generate'
             }
         }
     }
@@ -61,7 +67,7 @@ exit 1
     post {
         always {
             junit allowEmptyResults: true, testResults: 'test-results/playwright-results.xml'
-            archiveArtifacts allowEmptyArchive: true, artifacts: 'test-results/**,playwright-report/**', fingerprint: true
+            archiveArtifacts allowEmptyArchive: true, artifacts: 'test-results/**,playwright-report/**,allure-results/**,allure-report/**', fingerprint: true
         }
     }
 }
