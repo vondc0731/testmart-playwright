@@ -7,6 +7,7 @@ pipeline {
 
     environment {
         CI = 'true'
+        PATH = '/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'
         TSTMART_BASE_URL = "${params.TSTMART_BASE_URL}"
         PLAYWRIGHT_JUNIT_OUTPUT_NAME = 'test-results/playwright-results.xml'
     }
