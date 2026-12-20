@@ -59,7 +59,7 @@ exit 1
 
         stage('Run All Browser UI Tests') {
             steps {
-                sh 'npx playwright test tests/testmarthomepage.spec.ts --headed --reporter=html,junit,allure-playwright'
+                sh 'npx playwright test tests/testmarthomepage.spec.ts tests/testmartsearch.spec.ts --headed --reporter=html,junit,allure-playwright'
             }
         }
 
