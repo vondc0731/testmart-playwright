@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('opens the TestMart website', async ({ page }, testInfo) => {
+test('TC_00001 Open TestMart website', async ({ page }, testInfo) => {
   await page.goto('http://localhost:3000');
 
   await expect(page).toHaveTitle('TestMart');
@@ -13,9 +13,10 @@ test('opens the TestMart website', async ({ page }, testInfo) => {
   });
 });
 
-test('logs in with valid credentials', async ({ page }, testInfo) => {
-  await page.goto('http://localhost:3000/#/login');
+test('TC_00002 Login with valid credentials', async ({ page }, testInfo) => {
+  await page.goto('http://localhost:3000');
 
+  await page.getByRole('link', { name: 'Sign in' }).click();
   await page.getByRole('textbox', { name: 'Email' }).fill('test@example.com');
   await page.getByRole('textbox', { name: 'Password' }).fill('Passw0rd!');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -25,6 +26,22 @@ test('logs in with valid credentials', async ({ page }, testInfo) => {
   await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
 
   await testInfo.attach('Successful login', {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: 'image/png',
+  });
+});
+
+test('TC_00003 Login with invalid credentials', async ({ page }, testInfo) => {
+  await page.goto('http://localhost:3000');
+
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  await page.getByRole('textbox', { name: 'Email' }).fill('test@example.com');
+  await page.getByRole('textbox', { name: 'Password' }).fill('Password!');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+
+  await expect(page.getByText('Incorrect email or password')).toBeVisible();
+
+  await testInfo.attach('Invalid login error', {
     body: await page.screenshot({ fullPage: true }),
     contentType: 'image/png',
   });
