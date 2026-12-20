@@ -5,9 +5,9 @@ pipeline {
         string(name: 'TSTMART_BASE_URL', defaultValue: 'http://localhost:3000', description: 'URL of the running TestMart application')
         choice(name: 'MOBILE_TARGET', choices: ['both', 'android', 'ios'], description: 'Mobile platforms to test')
         choice(name: 'MOBILE_UI_MODE', choices: ['headless', 'visible'], description: 'Headless runs hide emulators; visible runs require an active macOS desktop')
-        string(name: 'ANDROID_AVD', defaultValue: 'Pixel_7_API_35', description: 'Android emulator AVD name')
+        string(name: 'ANDROID_AVD', defaultValue: 'Medium_Phone_API_37.0', description: 'Android emulator AVD name')
         string(name: 'ANDROID_TESTMART_URL', defaultValue: 'http://10.0.2.2:3000', description: 'TestMart URL reachable from Android emulator')
-        string(name: 'IOS_DEVICE_NAME', defaultValue: 'iPhone 16', description: 'iOS Simulator device name')
+        string(name: 'IOS_DEVICE_NAME', defaultValue: 'iPhone 17', description: 'iOS Simulator device name')
         string(name: 'IOS_PLATFORM_VERSION', defaultValue: '', description: 'Optional iOS Simulator platform version')
         string(name: 'IOS_TESTMART_URL', defaultValue: 'http://localhost:3000', description: 'TestMart URL reachable from iOS Simulator')
     }
