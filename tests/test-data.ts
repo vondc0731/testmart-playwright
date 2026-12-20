@@ -8,6 +8,11 @@ export const TestData = {
     email: 'test@example.com',
     password: 'Password!',
   },
+  search: {
+    invalidProductName: 'aaa',
+    validProductName: 'Blanket 122',
+    noResultsMessage: 'No products match your search. Try a different word or clear the filters.',
+  },
   headerName: 'TestMart',
   signedInUserName: 'Test User',
   invalidLoginMessage: 'Incorrect email or password',
