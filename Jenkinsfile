@@ -45,7 +45,7 @@ pipeline {
                 sh 'npm --version'
                 sh 'npm ci'
                 sh 'npx playwright install'
-                sh 'appium driver list --installed'
+                sh 'npx appium driver list --installed'
             }
         }
 
