@@ -1,0 +1,23 @@
+{
+  "name": "tstmart-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright and TypeScript automation test suite for TstMart",
+  "scripts": {
+    "test": "playwright test",
+    "test:all:headed": "playwright test --headed",
+    "test:chromium": "playwright test --project=chromium",
+    "test:chromium:headed": "playwright test --project=chromium --headed",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "codegen": "playwright codegen"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
