@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
+import { TestData } from './test-data';
 
 async function enterTestMartUrl(page: Page): Promise<void> {
-  await page.goto('http://localhost:3000');
+  await page.goto(TestData.baseUrl);
 }
 
 async function openSignInPage(page: Page): Promise<void> {
@@ -45,12 +46,16 @@ test('TC_00002 Login with valid credentials', async ({ page }, testInfo) => {
   });
 
   await test.step('And the user enters valid credentials', async () => {
-    await enterCredentials(page, 'test@example.com', 'Passw0rd!');
+    await enterCredentials(
+      page,
+      TestData.validCredentials.email,
+      TestData.validCredentials.password,
+    );
   });
 
   await test.step('Then the TestMart homepage is displayed with the username', async () => {
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.getByText('Hi, Test User')).toBeVisible();
+    await expect(page.getByText(TestData.signedInUserName)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
 
     await testInfo.attach('Successful login', {
@@ -70,11 +75,15 @@ test('TC_00003 Login with invalid credentials', async ({ page }, testInfo) => {
   });
 
   await test.step('And the user enters invalid credentials', async () => {
-    await enterCredentials(page, 'test@example.com', 'Password!');
+    await enterCredentials(
+      page,
+      TestData.invalidCredentials.email,
+      TestData.invalidCredentials.password,
+    );
   });
 
   await test.step('Then an incorrect email or password error is displayed', async () => {
-    await expect(page.getByText('Incorrect email or password')).toBeVisible();
+    await expect(page.getByText(TestData.invalidLoginMessage)).toBeVisible();
 
     await testInfo.attach('Invalid login error', {
       body: await page.screenshot({ fullPage: true }),
