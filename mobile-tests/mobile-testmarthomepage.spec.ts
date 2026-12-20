@@ -40,31 +40,59 @@ describe(`TestMart mobile homepage - ${platform}`, function () {
   });
 
   it('TC-Mobile-Home-001 Open TestMart website', async () => {
-    await browser.url(config.baseUrl as string);
-    assert.equal(await browser.getTitle(), 'TestMart');
-    assert.equal(await (await browser.$('a*=TestMart')).isDisplayed(), true);
-    await takeScreenshot('TC-Mobile-Home-001-Open-TestMart');
+    await allure.step('Given the user enters http://localhost:3000 in the mobile browser', async () => {
+      await browser.url(config.baseUrl as string);
+    });
+
+    await allure.step('When the user opens the TestMart URL', async () => {
+      assert.equal(await browser.getTitle(), 'TestMart');
+    });
+
+    await allure.step('Then the TestMart homepage header is displayed', async () => {
+      assert.equal(await (await browser.$('a*=TestMart')).isDisplayed(), true);
+      await takeScreenshot('TC-Mobile-Home-001-Open-TestMart');
+    });
   });
 
   it('TC-Mobile-Home-002 Login with valid credentials', async () => {
-    await browser.url(config.baseUrl as string);
-    await (await browser.$('a*=Sign in')).click();
-    await (await browser.$('input[placeholder="Email"]')).setValue(MobileTestData.validCredentials.email);
-    await (await browser.$('input[placeholder="Password"]')).setValue(MobileTestData.validCredentials.password);
-    await (await browser.$('button*=Sign in')).click();
+    await allure.step('Given the user is in the TestMart mobile homepage', async () => {
+      await browser.url(config.baseUrl as string);
+    });
 
-    await (await browser.$(`*=${MobileTestData.signedInUserName}`)).waitForDisplayed({ timeout: 10000 });
-    await takeScreenshot('TC-Mobile-Home-002-Valid-Login');
+    await allure.step('When the user clicks Sign in', async () => {
+      await (await browser.$('a*=Sign in')).click();
+    });
+
+    await allure.step('And the user enters valid credentials', async () => {
+      await (await browser.$('input[placeholder="Email"]')).setValue(MobileTestData.validCredentials.email);
+      await (await browser.$('input[placeholder="Password"]')).setValue(MobileTestData.validCredentials.password);
+      await (await browser.$('button*=Sign in')).click();
+    });
+
+    await allure.step('Then Test User is displayed in the upper-right corner', async () => {
+      await (await browser.$(`*=${MobileTestData.signedInUserName}`)).waitForDisplayed({ timeout: 10000 });
+      await takeScreenshot('TC-Mobile-Home-002-Valid-Login');
+    });
   });
 
   it('TC-Mobile-Home-003 Login with invalid credentials', async () => {
-    await browser.url(config.baseUrl as string);
-    await (await browser.$('a*=Sign in')).click();
-    await (await browser.$('input[placeholder="Email"]')).setValue(MobileTestData.invalidCredentials.email);
-    await (await browser.$('input[placeholder="Password"]')).setValue(MobileTestData.invalidCredentials.password);
-    await (await browser.$('button*=Sign in')).click();
+    await allure.step('Given the user is in the TestMart mobile homepage', async () => {
+      await browser.url(config.baseUrl as string);
+    });
 
-    await (await browser.$(`*=${MobileTestData.invalidLoginMessage}`)).waitForDisplayed({ timeout: 10000 });
-    await takeScreenshot('TC-Mobile-Home-003-Invalid-Login');
+    await allure.step('When the user clicks Sign in', async () => {
+      await (await browser.$('a*=Sign in')).click();
+    });
+
+    await allure.step('And the user enters invalid credentials', async () => {
+      await (await browser.$('input[placeholder="Email"]')).setValue(MobileTestData.invalidCredentials.email);
+      await (await browser.$('input[placeholder="Password"]')).setValue(MobileTestData.invalidCredentials.password);
+      await (await browser.$('button*=Sign in')).click();
+    });
+
+    await allure.step('Then the Incorrect email or password message is displayed', async () => {
+      await (await browser.$(`*=${MobileTestData.invalidLoginMessage}`)).waitForDisplayed({ timeout: 10000 });
+      await takeScreenshot('TC-Mobile-Home-003-Invalid-Login');
+    });
   });
 });
