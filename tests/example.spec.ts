@@ -1,48 +1,84 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function enterTestMartUrl(page: Page): Promise<void> {
+  await page.goto('http://localhost:3000');
+}
+
+async function openSignInPage(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Sign in' }).click();
+}
+
+async function enterCredentials(page: Page, email: string, password: string): Promise<void> {
+  await page.getByRole('textbox', { name: 'Email' }).fill(email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
 
 test('TC_00001 Open TestMart website', async ({ page }, testInfo) => {
-  await page.goto('http://localhost:3000');
+  await test.step('Given the user enters http://localhost:3000 in the browser', async () => {
+    await enterTestMartUrl(page);
+  });
 
-  await expect(page).toHaveTitle('TestMart');
-  await expect(page.getByRole('link', { name: 'TestMart', exact: true })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Search products' })).toBeVisible();
+  await test.step('When the user presses Enter', async () => {
+    await expect(page).toHaveURL(/localhost:3000/);
+  });
 
-  await testInfo.attach('TestMart home page', {
-    body: await page.screenshot({ fullPage: true }),
-    contentType: 'image/png',
+  await test.step('Then the TestMart homepage is displayed', async () => {
+    await expect(page).toHaveTitle('TestMart');
+    await expect(page.getByRole('link', { name: 'TestMart', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Search products' })).toBeVisible();
+
+    await testInfo.attach('TestMart home page', {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: 'image/png',
+    });
   });
 });
 
 test('TC_00002 Login with valid credentials', async ({ page }, testInfo) => {
-  await page.goto('http://localhost:3000');
+  await test.step('Given the user is in the TestMart homepage', async () => {
+    await enterTestMartUrl(page);
+  });
 
-  await page.getByRole('link', { name: 'Sign in' }).click();
-  await page.getByRole('textbox', { name: 'Email' }).fill('test@example.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('Passw0rd!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await test.step('When the user clicks Sign in', async () => {
+    await openSignInPage(page);
+  });
 
-  await expect(page).toHaveURL(/#\/$/);
-  await expect(page.getByText('Hi, Test User')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
+  await test.step('And the user enters valid credentials', async () => {
+    await enterCredentials(page, 'test@example.com', 'Passw0rd!');
+  });
 
-  await testInfo.attach('Successful login', {
-    body: await page.screenshot({ fullPage: true }),
-    contentType: 'image/png',
+  await test.step('Then the TestMart homepage is displayed with the username', async () => {
+    await expect(page).toHaveURL(/#\/$/);
+    await expect(page.getByText('Hi, Test User')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
+
+    await testInfo.attach('Successful login', {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: 'image/png',
+    });
   });
 });
 
 test('TC_00003 Login with invalid credentials', async ({ page }, testInfo) => {
-  await page.goto('http://localhost:3000');
+  await test.step('Given the user is in the TestMart homepage', async () => {
+    await enterTestMartUrl(page);
+  });
 
-  await page.getByRole('link', { name: 'Sign in' }).click();
-  await page.getByRole('textbox', { name: 'Email' }).fill('test@example.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('Password!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await test.step('When the user clicks Sign in', async () => {
+    await openSignInPage(page);
+  });
 
-  await expect(page.getByText('Incorrect email or password')).toBeVisible();
+  await test.step('And the user enters invalid credentials', async () => {
+    await enterCredentials(page, 'test@example.com', 'Password!');
+  });
 
-  await testInfo.attach('Invalid login error', {
-    body: await page.screenshot({ fullPage: true }),
-    contentType: 'image/png',
+  await test.step('Then an incorrect email or password error is displayed', async () => {
+    await expect(page.getByText('Incorrect email or password')).toBeVisible();
+
+    await testInfo.attach('Invalid login error', {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: 'image/png',
+    });
   });
 });
