@@ -10,6 +10,11 @@ node_modules/
 /allure-results/
 /allure-report/
 
+# Mobile test output
+/mobile-results/
+appium.log
+appium.pid
+
 # Local environment
 .env
 .env.*
