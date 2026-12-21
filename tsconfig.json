@@ -3,11 +3,11 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "types": ["node", "@playwright/test", "mocha"],
+    "types": ["node", "@playwright/test"],
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "web-tests/**/*.ts", "mobile-tests/**/*.ts"]
+  "include": ["playwright.config.ts", "web-tests/**/*.ts"]
 }
